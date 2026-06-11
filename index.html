@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080812">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FEDE Tour">
+<title>FEDE International Tour</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+:root {
+  --bg:#070812; --card:#12182b; --card2:#1e2744; --gold:#ffd166; --orange:#ff9f1c;
+  --pink:#ef476f; --green:#06d6a0; --blue:#4cc9f0; --text:#fff8e7; --muted:#bbc2d9;
+  --line:rgba(255,255,255,.14);
+}
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html,body {
+  margin:0; min-height:100%; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+}
+body {
+  background:
+    radial-gradient(circle at 18% 2%, rgba(255,209,102,.18), transparent 28%),
+    radial-gradient(circle at 88% 8%, rgba(239,71,111,.15), transparent 30%),
+    linear-gradient(180deg,#12182a 0%,#070812 72%);
+  padding-bottom:calc(22px + env(safe-area-inset-bottom));
+}
+.app { max-width:760px; margin:0 auto; padding:14px; }
+.screen { display:none; }
+.screen.active { display:block; animation:fade .25s ease-out; }
+@keyframes fade { from { opacity:.1; transform:translateY(8px); } to { opacity:1; transform:none; } }
+.hero { min-height:96vh; display:flex; flex-direction:column; justify-content:center; text-align:center; padding:26px 6px; }
+.logo {
+  border:1px solid var(--line); border-radius:32px; padding:28px 18px;
+  background:linear-gradient(180deg,rgba(30,39,68,.92),rgba(18,24,43,.96));
+  box-shadow:0 20px 60px rgba(0,0,0,.42);
+}
+.kicker { color:var(--gold); font-weight:1000; font-size:12px; letter-spacing:.16em; text-transform:uppercase; }
+h1 { margin:10px 0 4px; font-size:46px; line-height:.95; letter-spacing:-.04em; }
+.tour { font-size:18px; letter-spacing:.18em; color:var(--gold); font-weight:1000; }
+.subtitle { color:var(--muted); margin:14px 0 0; line-height:1.35; }
+.passport {
+  margin-top:22px; text-align:left; border:1px dashed rgba(255,209,102,.55); border-radius:22px; padding:16px;
+  background:rgba(255,209,102,.07);
+}
+.passport-row { display:flex; justify-content:space-between; gap:10px; padding:9px 0; border-bottom:1px solid rgba(255,255,255,.08); }
+.passport-row:last-child { border-bottom:0; }
+.label { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.08em; }
+.value { font-weight:1000; text-align:right; }
+button {
+  width:100%; border:0; border-radius:20px; padding:16px; margin-top:14px; font-size:16px;
+  font-weight:1000; color:#1b1300; background:linear-gradient(135deg,var(--gold),var(--orange));
+  cursor:pointer; box-shadow:0 10px 25px rgba(255,159,28,.18);
+}
+button:disabled { color:#aeb5cc; background:#4a5268; box-shadow:none; }
+.ghost { color:var(--muted); background:transparent; border:1px solid var(--line); box-shadow:none; }
+.blue { background:linear-gradient(135deg,var(--blue),var(--green)); color:#06140f; }
+.card {
+  background:linear-gradient(180deg,rgba(30,39,68,.96),rgba(18,24,43,.97));
+  border:1px solid var(--line); border-radius:28px; overflow:hidden; box-shadow:0 18px 48px rgba(0,0,0,.35);
+  margin-top:14px;
+}
+.stage-head {
+  padding:20px 16px 16px;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255,209,102,.22), transparent 32%),
+    linear-gradient(135deg,rgba(255,209,102,.12),rgba(239,71,111,.07));
+  border-bottom:1px solid var(--line);
+}
+.badge {
+  display:inline-block; padding:7px 10px; border-radius:999px; background:var(--gold); color:#1b1300;
+  font-weight:1000; font-size:12px;
+}
+.bar-name { font-size:34px; line-height:1; font-weight:1000; margin-top:12px; }
+.content { padding:16px; }
+.role { color:var(--gold); font-weight:900; margin:3px 0 6px; }
+.muted { color:var(--muted); line-height:1.36; }
+.timer-card {
+  margin:14px 0; padding:14px; border-radius:22px; border:1px solid rgba(255,209,102,.35);
+  background:rgba(255,209,102,.08);
+}
+.timer-top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.timer {
+  font-size:42px; font-weight:1000; line-height:1; color:var(--gold);
+  font-variant-numeric:tabular-nums;
+}
+.timer.danger { color:var(--pink); animation:shake .4s infinite; }
+@keyframes shake { 0%,100% { transform:translateX(0); } 25% { transform:translateX(-2px); } 75% { transform:translateX(2px); } }
+.timer-buttons { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+.timer-buttons button { margin-top:10px; padding:12px 8px; border-radius:16px; font-size:14px; }
+.task {
+  display:flex; gap:12px; align-items:flex-start; padding:14px; border-radius:17px; margin:10px 0;
+  background:rgba(255,255,255,.065); border:1px solid rgba(255,255,255,.09);
+}
+.task.locked { opacity:.45; filter:grayscale(.4); }
+.task span { flex:1; }
+.task-title { font-weight:900; color:var(--gold); display:block; margin-bottom:3px; }
+.bonus { background:rgba(255,209,102,.09); border-color:rgba(255,209,102,.34); }
+.global-box {
+  display:none; margin:14px 0; padding:16px; border-radius:22px;
+  background:linear-gradient(180deg,rgba(239,71,111,.18),rgba(255,209,102,.08));
+  border:1px solid rgba(239,71,111,.45);
+}
+.global-box.show { display:block; animation:fade .25s ease-out; }
+.global-title { font-size:22px; font-weight:1000; color:var(--pink); margin-bottom:6px; }
+input[type="checkbox"] { width:24px; height:24px; accent-color:var(--green); margin:0; flex:none; }
+input:disabled { opacity:.4; }
+.progress-wrap { margin:12px 0 4px; background:rgba(255,255,255,.08); height:12px; border-radius:99px; overflow:hidden; }
+.progress { height:100%; background:linear-gradient(90deg,var(--green),var(--gold)); width:0%; transition:width .25s ease; }
+.chips { display:flex; gap:7px; overflow-x:auto; padding:2px 0 12px; scrollbar-width:none; }
+.chips::-webkit-scrollbar { display:none; }
+.chip { white-space:nowrap; padding:8px 10px; border-radius:999px; border:1px solid var(--line); color:var(--muted); font-size:12px; }
+.chip.active { background:var(--gold); color:#1b1300; font-weight:1000; }
+.chip.done { background:var(--green); color:#06140f; font-weight:1000; }
+.boarding {
+  display:none; margin-top:14px; border-radius:24px; overflow:hidden; background:#f7ead0; color:#17110a;
+  box-shadow:0 14px 35px rgba(0,0,0,.32);
+}
+.boarding.show { display:block; }
+.boarding-head { background:#18111f; color:var(--gold); padding:12px 14px; font-weight:1000; letter-spacing:.1em; font-size:12px; }
+.boarding-body { padding:14px; min-height:180px; }
+.boarding-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.boarding .label { color:#7b6956; }
+.boarding .value { text-align:left; font-size:19px; }
+.stamp {
+  display:inline-block; border:3px solid #e63946; color:#e63946; padding:6px 9px; transform:rotate(-7deg);
+  font-weight:1000; border-radius:5px; margin-top:14px;
+}
+.score { font-size:36px; color:var(--gold); font-weight:1000; margin:6px 0; }
+.rank { font-size:21px; font-weight:1000; }
+.install {
+  display:none; margin-top:12px; padding:12px; background:rgba(76,201,240,.12);
+  border:1px solid rgba(76,201,240,.34); border-radius:18px; color:var(--muted); text-align:left;
+}
+.final { min-height:96vh; display:flex; flex-direction:column; justify-content:center; text-align:center; }
+.final-card {
+  border:1px solid rgba(255,209,102,.38); border-radius:34px; padding:22px 16px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255,209,102,.25), transparent 40%),
+    linear-gradient(180deg,rgba(30,39,68,.97),rgba(18,24,43,.98));
+  box-shadow:0 22px 70px rgba(0,0,0,.48);
+}
+.final-title { font-size:43px; line-height:.95; font-weight:1000; letter-spacing:-.04em; margin:8px 0; }
+.final-sub { color:var(--gold); font-weight:1000; letter-spacing:.12em; }
+.final-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:14px; text-align:left; }
+.stat { background:rgba(255,255,255,.07); border:1px solid var(--line); border-radius:18px; padding:12px; }
+.stat b { display:block; color:var(--gold); font-size:24px; }
+.modal {
+  position:fixed; inset:0; display:none; place-items:center; z-index:9998; padding:18px;
+  background:rgba(0,0,0,.72); backdrop-filter:blur(8px);
+}
+.modal.show { display:grid; }
+.modal-card {
+  width:min(520px,100%); border-radius:30px; padding:22px; text-align:center;
+  background:linear-gradient(180deg,#2b1320,#151729); border:1px solid rgba(239,71,111,.5);
+  box-shadow:0 30px 70px rgba(0,0,0,.55);
+}
+.modal-title { font-size:36px; font-weight:1000; color:var(--pink); }
+.penalty { font-size:22px; font-weight:900; margin:16px 0; }
+.confetti { pointer-events:none; position:fixed; inset:0; z-index:9999; overflow:hidden; }
+.piece { position:absolute; top:-20px; font-size:22px; animation:fall 1.8s linear forwards; }
+@keyframes fall { to { transform:translateY(110vh) rotate(720deg); opacity:.45; } }
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="home" class="screen active">
+    <div class="hero">
+      <div class="logo">
+        <div class="kicker">Official bachelor party passport</div>
+        <h1>FEDE</h1>
+        <div class="tour">INTERNATIONAL TOUR</div>
+        <p class="subtitle">Madrid Edition · missione speciale: portare FEDE vivo al matrimonio.</p>
+
+        <div class="passport">
+          <div class="passport-row"><div><div class="label">Passeggero</div></div><div class="value">FEDE</div></div>
+          <div class="passport-row"><div><div class="label">Destinazione</div></div><div class="value">MATRIMONIO</div></div>
+          <div class="passport-row"><div><div class="label">Timer missione</div></div><div class="value">05:00</div></div>
+          <div class="passport-row"><div><div class="label">Globali</div></div><div class="value">Random block</div></div>
+        </div>
+
+        <div class="install" id="installBox">📱 Su iPhone: apri il link in Safari → Condividi → <b>Aggiungi alla schermata Home</b>.</div>
+        <button onclick="startTour()">Inizia il tour</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="game" class="screen">
+    <div class="chips" id="chips"></div>
+    <div id="stage"></div>
+
+    <div class="card">
+      <div class="content">
+        <span class="badge">🏆 Punteggio</span>
+        <div class="score" id="score">0 punti</div>
+        <div class="rank" id="rank">Turista</div>
+        <p class="muted">Sfida normale = 1 punto · bonus = 2 punti · missione globale = 3 punti</p>
+        <button class="ghost" onclick="showHome()">Torna alla copertina</button>
+        <button class="ghost" onclick="resetGame()">Reset gioco</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="final" class="screen">
+    <div class="final">
+      <div class="final-card">
+        <div class="final-sub">FEDE INTERNATIONAL TOUR</div>
+        <div class="final-title">COMPLETED</div>
+        <h2>👑 FEDERICO È PRONTO AL MATRIMONIO</h2>
+        <p class="muted">Madrid è sopravvissuta. Fede forse no. Ma la leggenda è nata.</p>
+        <div class="final-stats">
+          <div class="stat"><span class="label">Punti totali</span><b id="finalScore">0</b></div>
+          <div class="stat"><span class="label">Livello</span><b id="finalRank">Re di Madrid</b></div>
+          <div class="stat"><span class="label">Penitenze</span><b id="finalPenalties">0</b></div>
+          <div class="stat"><span class="label">Globali</span><b id="finalGlobals">0</b></div>
+        </div>
+        <button onclick="showHome()">Torna all'inizio</button>
+        <button class="ghost" onclick="resetGame()">Reset Tour</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="modal" id="penaltyModal">
+  <div class="modal-card">
+    <div class="modal-title">⏰ TEMPO SCADUTO</div>
+    <div class="penalty" id="penaltyText">Penitenza!</div>
+    <p class="muted">Dopo la penitenza il timer riparte sulla stessa missione.</p>
+    <button onclick="acceptPenalty()">Penitenza completata</button>
+  </div>
+</div>
+
+<div class="modal" id="globalModal">
+  <div class="modal-card">
+    <div class="modal-title">🚨 MADRID HQ</div>
+    <div class="penalty">Missione globale sbloccata</div>
+    <p class="muted">Non puoi aprire il boarding pass finché non la completi.</p>
+    <button onclick="closeGlobalAlert()">Accetta missione</button>
+  </div>
+</div>
+
+<div class="confetti" id="confetti"></div>
+
+<script>
+const bars = [{"name": "Mercado de San Miguel", "short": "San Miguel", "mission": "Benvenuto nel Tour", "role": "Il Turista Sobrio", "emoji": "🍺", "area": "Centro storico di Madrid", "tasks": ["Fare un brindisi con sconosciuti", "Cantare un ritornello italiano", "Fare una foto con almeno 3 persone mai viste prima"], "bonus": "Convincere uno spagnolo a urlare: “Viva lo sposo!”"}, {"name": "Volver Bar de Tapas", "short": "Volver", "mission": "L’Ambasciatore Italiano", "role": "Il Diplomatico del Drink", "emoji": "🍷", "area": "Zona Plaza Mayor", "tasks": ["Farsi fare una dedica video da una sconosciuta", "Fare un selfie con un addio al nubilato", "Bere il drink scelto dai testimoni"], "bonus": "Selfie con almeno 5 ragazze contemporaneamente"}, {"name": "Matador", "short": "Matador", "mission": "Il Torero", "role": "El Fede Matador", "emoji": "🍸", "area": "Madrid centro", "tasks": ["Fare braccio di ferro con uno del gruppo", "Se perdi a braccio di ferro: bevi", "Baciare la testa di un pelato"], "bonus": "Battere uno sconosciuto a braccio di ferro"}, {"name": "Tapa Tapa Santa Ana", "short": "Tapa Tapa", "mission": "Lo Showman", "role": "La Star di Santa Ana", "emoji": "🍹", "area": "Plaza de Santa Ana", "tasks": ["Fare un discorso pubblico di 30 secondi", "Far cantare degli sconosciuti", "Evitare la parola proibita scelta dai testimoni"], "bonus": "Ricevere un applauso spontaneo"}, {"name": "Cañas y Tapas", "short": "Cañas y Tapas", "mission": "Il Conquistatore", "role": "Il Re delle Cañas", "emoji": "🍻", "area": "Madrid centro", "tasks": ["Ottenere un brindisi da tutto il locale", "Farsi regalare un accessorio", "Creare un coro con almeno 5 sconosciuti"], "bonus": "Ottenere gli auguri del barista"}, {"name": "Final Destination", "short": "Finale", "mission": "La Consacrazione", "role": "Il Re di Madrid", "emoji": "👑", "area": "Ultima destinazione segreta", "tasks": ["Mostrare almeno 10 firme sulla maglietta", "Foto finale con il maggior numero possibile di sconosciuti", "Brindisi conclusivo con tutto il gruppo"], "bonus": "Discorso finale dello sposo prima del matrimonio"}];
+const penalties = ["10 flessioni davanti al gruppo.", "Chiedi a uno sconosciuto di fare gli auguri a Fede.", "Canta per 20 secondi un ritornello italiano.", "Selfie imbarazzante con il gruppo.", "Brinda con il tavolo piu vicino.", "Discorso ufficiale di scuse ai testimoni.", "Trova una persona che gridi: Forza Fede!", "Balla per 30 secondi."];
+const globalMissions = ["Farsi firmare la maglietta da una sconosciuta.", "Ricevere un video auguri da una persona sconosciuta.", "Fare una foto con una mora, una bionda e una rossa.", "Farsi regalare un accessorio da una sconosciuta.", "Convincere almeno 5 persone a gridare: Viva lo sposo!", "Farsi insegnare una frase in spagnolo e ripeterla ad alta voce.", "Fare un brindisi collettivo con un tavolo sconosciuto.", "Ottenere una dedica scritta su un tovagliolo."];
+const MISSION_SECONDS = 300;
+
+let current = Number(localStorage.getItem("currentStage") || 0);
+let timerInterval = null;
+let remaining = MISSION_SECONDS;
+let timerRunning = false;
+
+function key(id) { return "fedeTourRandomGlobal_" + id; }
+function checked(id) { return localStorage.getItem(key(id)) === "1"; }
+function setChecked(el) {
+  localStorage.setItem(key(el.id), el.checked ? "1" : "0");
+  if (el.checked && el.id.startsWith("task-")) {
+    resetTimer();
+    maybeUnlockGlobal();
+    confetti();
+  }
+  if (el.checked && el.id.startsWith("global-")) {
+    localStorage.setItem(key("globalCompletedCount"), String(Number(localStorage.getItem(key("globalCompletedCount")) || 0) + 1));
+    confetti();
+  }
+  render();
+}
+function stageDone(i) { return [0,1,2].filter(j => checked(`task-${i}-${j}`)).length; }
+function activeMissionIndex() {
+  for (let j=0; j<3; j++) if (!checked(`task-${current}-${j}`)) return j;
+  return 3;
+}
+function isTaskUnlocked(i, j) {
+  if (j === 0) return true;
+  return checked(`task-${i}-${j-1}`);
+}
+function globalIdForStage(i) { return localStorage.getItem(key(`globalStage-${i}`)); }
+function globalIsActive(i) { return globalIdForStage(i) !== null; }
+function globalIsCompleted(i) {
+  const gid = globalIdForStage(i);
+  return gid === null || checked(`global-${i}-${gid}`);
+}
+function maybeUnlockGlobal() {
+  const done = stageDone(current);
+  if (done < 3) return;
+  if (globalIsActive(current)) return;
+  const guaranteed = [1, 3, 4].includes(current); // dopo bar 2, 4 e prima del finale
+  const randomHit = Math.random() < 0.35;
+  if (guaranteed || randomHit) {
+    const used = new Set();
+    for (let i=0; i<bars.length; i++) {
+      const gid = globalIdForStage(i);
+      if (gid !== null) used.add(Number(gid));
+    }
+    let choices = globalMissions.map((_,i)=>i).filter(i => !used.has(i));
+    if (!choices.length) choices = globalMissions.map((_,i)=>i);
+    const pick = choices[Math.floor(Math.random() * choices.length)];
+    localStorage.setItem(key(`globalStage-${current}`), String(pick));
+    localStorage.setItem(key(`globalAlert-${current}`), "1");
+    document.getElementById("globalModal").classList.add("show");
+  }
+}
+function closeGlobalAlert() {
+  document.getElementById("globalModal").classList.remove("show");
+}
+
+function setScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({ top:0, behavior:"smooth" });
+  if (id === "game") startTimer();
+  else pauseTimer();
+}
+
+function startTour() { setScreen("game"); render(); }
+function showHome() { setScreen("home"); }
+
+function render() {
+  const b = bars[current];
+  document.getElementById("chips").innerHTML = bars.map((bar,i) => `
+    <span class="chip ${i < current ? "done" : i === current ? "active" : ""}">
+      ${i+1} · ${i <= current ? bar.short : "Destinazione segreta"}
+    </span>
+  `).join("");
+
+  const done = stageDone(current);
+  const pct = Math.round((done / 3) * 100);
+  const isLast = current === bars.length - 1;
+  const activeMission = activeMissionIndex();
+
+  const tasksHtml = b.tasks.map((t,j) => {
+    const unlocked = isTaskUnlocked(current, j);
+    const already = checked(`task-${current}-${j}`);
+    const isActive = activeMission === j;
+    return `
+      <label class="task ${unlocked ? "" : "locked"}">
+        <input id="task-${current}-${j}" type="checkbox" ${already ? "checked" : ""} ${unlocked ? "" : "disabled"} onchange="setChecked(this)">
+        <span>
+          <span class="task-title">${already ? "✅ Missione " + (j+1) + " completata" : unlocked ? (isActive ? "🔥 Missione attiva " + (j+1) : "Missione " + (j+1)) : "🔒 Missione bloccata"}</span>
+          ${unlocked ? t : "Completa la missione precedente per sbloccarla."}
+        </span>
+      </label>
+    `;
+  }).join("");
+
+  const bonusUnlocked = checked(`task-${current}-2`);
+  const gid = globalIdForStage(current);
+  const globalHtml = gid === null ? "" : `
+    <div class="global-box show">
+      <div class="global-title">🚨 Missione globale obbligatoria</div>
+      <p class="muted">Ordine da Madrid HQ: completa questa missione o il boarding pass resta bloccato.</p>
+      <label class="task bonus">
+        <input id="global-${current}-${gid}" type="checkbox" ${checked(`global-${current}-${gid}`) ? "checked" : ""} onchange="setChecked(this)">
+        <span><span class="task-title">🌍 Missione globale</span>${globalMissions[Number(gid)]}</span>
+      </label>
+    </div>
+  `;
+
+  const boardingReady = done >= 3 && globalIsCompleted(current);
+
+  document.getElementById("stage").innerHTML = `
+    <div class="card">
+      <div class="stage-head">
+        <span class="badge">CHECKPOINT ${current+1} / ${bars.length}</span>
+        <div class="bar-name">${b.emoji} ${b.name}</div>
+      </div>
+      <div class="content">
+        <div class="role">${b.role}</div>
+        <div class="muted">📍 ${b.area}<br>Missione: <b>${b.mission}</b></div>
+
+        <div class="timer-card">
+          <div class="timer-top">
+            <div>
+              <div class="label">Timer missione</div>
+              <div class="muted">${activeMission < 3 ? "Completa la missione " + (activeMission+1) + " prima che scada." : "Tutte le missioni bar completate."}</div>
+            </div>
+            <div class="timer" id="timerDisplay">05:00</div>
+          </div>
+          <div class="timer-buttons">
+            <button class="ghost" onclick="startTimer()">▶️ Play</button>
+            <button class="ghost" onclick="pauseTimer()">⏸️ Pausa</button>
+            <button class="ghost" onclick="resetTimer()">🔄 Reset</button>
+          </div>
+        </div>
+
+        <div class="progress-wrap"><div class="progress" style="width:${pct}%"></div></div>
+        <div class="muted">${done} / 3 missioni completate</div>
+
+        ${tasksHtml}
+
+        <label class="task bonus ${bonusUnlocked ? "" : "locked"}">
+          <input id="bonus-${current}" type="checkbox" ${checked(`bonus-${current}`) ? "checked" : ""} ${bonusUnlocked ? "" : "disabled"} onchange="setChecked(this)">
+          <span>
+            <span class="task-title">${bonusUnlocked ? "🎁 Bonus opzionale" : "🔒 Bonus bloccato"}</span>
+            ${bonusUnlocked ? b.bonus : "Completa le 3 missioni per sbloccare il bonus."}
+          </span>
+        </label>
+
+        ${globalHtml}
+
+        <button class="blue" onclick="openMaps()">Apri indicazioni Google Maps</button>
+        <button id="unlockBtn" onclick="unlockBoarding()" ${boardingReady ? "" : "disabled"}>
+          ${done < 3 ? "Completa tutte e 3 le missioni" : (!globalIsCompleted(current) ? "Completa la missione globale" : (isLast ? "Apri boarding pass finale" : "Apri boarding pass"))}
+        </button>
+
+        <div class="boarding" id="boarding">
+          <div class="boarding-head">BOARDING PASS RILASCIATO</div>
+          <div class="boarding-body">
+            <div class="boarding-grid">
+              <div><div class="label">Passeggero</div><div class="value">FEDE</div></div>
+              <div><div class="label">Gate</div><div class="value">${isLast ? "FINALE" : "0" + (current+2)}</div></div>
+              <div><div class="label">Da</div><div class="value">${b.short}</div></div>
+              <div><div class="label">A</div><div class="value">${isLast ? "Matrimonio" : bars[current+1].short}</div></div>
+              <div><div class="label">Status</div><div class="value">Cleared</div></div>
+              <div><div class="label">Tour</div><div class="value">Madrid 2025</div></div>
+            </div>
+            <div class="stamp">APPROVED</div>
+            <button onclick="goNext()">${isLast ? "Vedi schermata finale" : "Vai alla prossima tappa"}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  updateScore();
+  updateTimerDisplay();
+  if (activeMission < 3 && document.getElementById("game").classList.contains("active")) startTimer();
+  else pauseTimer();
+}
+
+function startTimer() {
+  if (timerRunning) return;
+  if (activeMissionIndex() >= 3) return;
+  timerRunning = true;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    remaining -= 1;
+    updateTimerDisplay();
+    if (remaining <= 0) triggerPenalty();
+  }, 1000);
+}
+
+function pauseTimer() {
+  timerRunning = false;
+  clearInterval(timerInterval);
+}
+
+function resetTimer() {
+  remaining = MISSION_SECONDS;
+  updateTimerDisplay();
+  pauseTimer();
+  if (document.getElementById("game").classList.contains("active") && activeMissionIndex() < 3) startTimer();
+}
+
+function updateTimerDisplay() {
+  const el = document.getElementById("timerDisplay");
+  if (!el) return;
+  const min = Math.floor(remaining / 60).toString().padStart(2,"0");
+  const sec = Math.max(0, remaining % 60).toString().padStart(2,"0");
+  el.textContent = `${min}:${sec}`;
+  el.classList.toggle("danger", remaining <= 30);
+}
+
+function triggerPenalty() {
+  pauseTimer();
+  const count = Number(localStorage.getItem(key("penalties")) || 0);
+  const penalty = penalties[count % penalties.length];
+  localStorage.setItem(key("penalties"), String(count + 1));
+  document.getElementById("penaltyText").textContent = penalty;
+  document.getElementById("penaltyModal").classList.add("show");
+  updateScore();
+}
+
+function acceptPenalty() {
+  document.getElementById("penaltyModal").classList.remove("show");
+  resetTimer();
+}
+
+function unlockBoarding() {
+  pauseTimer();
+  const pass = document.getElementById("boarding");
+  pass.classList.add("show");
+  confetti();
+  setTimeout(() => pass.scrollIntoView({ behavior:"smooth", block:"center" }), 120);
+}
+
+function goNext() {
+  if (current < bars.length - 1) {
+    current += 1;
+    localStorage.setItem("currentStage", current);
+    resetTimer();
+    render();
+    window.scrollTo({ top:0, behavior:"smooth" });
+  } else {
+    showFinal();
+  }
+}
+
+function showFinal() {
+  pauseTimer();
+  const result = calculateScore();
+  document.getElementById("finalScore").textContent = result.score;
+  document.getElementById("finalRank").textContent = result.rank.replace(/[🥈🥇👑]/g, "").trim();
+  document.getElementById("finalPenalties").textContent = localStorage.getItem(key("penalties")) || "0";
+  document.getElementById("finalGlobals").textContent = localStorage.getItem(key("globalCompletedCount")) || "0";
+  setScreen("final");
+  confetti(); setTimeout(confetti, 500); setTimeout(confetti, 1000);
+}
+
+function openMaps() {
+  const b = bars[current];
+  window.open(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(b.name + " Madrid")}`, "_blank");
+}
+
+function calculateScore() {
+  let score = 0;
+  bars.forEach((_,i) => {
+    [0,1,2].forEach(j => { if (checked(`task-${i}-${j}`)) score += 1; });
+    if (checked(`bonus-${i}`)) score += 2;
+    const gid = globalIdForStage(i);
+    if (gid !== null && checked(`global-${i}-${gid}`)) score += 3;
+  });
+
+  let rank = "Turista";
+  if (score >= 32) rank = "👑 Re di Madrid";
+  else if (score >= 24) rank = "🥇 Leggenda internazionale";
+  else if (score >= 14) rank = "🥈 Viaggiatore esperto";
+  return { score, rank };
+}
+
+function updateScore() {
+  const result = calculateScore();
+  document.getElementById("score").textContent = result.score + " punti";
+  document.getElementById("rank").textContent = result.rank;
+}
+
+function resetGame() {
+  if (!confirm("Reset completo del FEDE International Tour?")) return;
+  pauseTimer();
+  Object.keys(localStorage).forEach(k => { if (k.startsWith("fedeTourRandomGlobal_") || k === "currentStage") localStorage.removeItem(k); });
+  current = 0;
+  remaining = MISSION_SECONDS;
+  render();
+  setScreen("home");
+}
+
+function confetti() {
+  const box = document.getElementById("confetti");
+  const icons = ["✈️","🎉","🍻","👑","🥂","🎫"];
+  for (let i=0;i<42;i++) {
+    const s = document.createElement("div");
+    s.className = "piece";
+    s.textContent = icons[Math.floor(Math.random()*icons.length)];
+    s.style.left = Math.random()*100 + "vw";
+    s.style.animationDelay = Math.random()*.35 + "s";
+    box.appendChild(s);
+    setTimeout(()=>s.remove(), 2200);
+  }
+}
+
+if (/iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+  document.getElementById("installBox").style.display = "block";
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+render();
+</script>
+</body>
+</html>

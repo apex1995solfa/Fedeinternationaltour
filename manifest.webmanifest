@@ -1,0 +1,9 @@
+{
+  "name": "FEDE International Tour",
+  "short_name": "FEDE Tour",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070812",
+  "theme_color": "#080812",
+  "icons": []
+}
